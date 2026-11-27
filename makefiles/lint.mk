@@ -27,12 +27,6 @@ include $(MAKEFILES_DIR)verbose.mk
 LINT_EXCLUDE ?= .git build .claude node_modules
 
 PRETTIER_FLAGS ?=
-ifneq ($(findstring lint,$(MAKECMDGOALS)),)
-PRETTIER_FLAGS += --check
-endif
-ifneq ($(findstring format,$(MAKECMDGOALS)),)
-PRETTIER_FLAGS += --write
-endif
 
 LINT_FIND = find $(REPO_ROOT) $(foreach d,$(LINT_EXCLUDE),-not -path '*/$d/*')
 
@@ -49,6 +43,9 @@ _lint_html:
 	$(Q) $(LINT_FIND) -name '*.html' | xargs htmlhint
 
 # prettier: HTML, CSS, JS, JSON (excludes symlinks)
+# Flags are per target, so lint still checks when another goal (e.g. ci) runs it.
+_lint_prettier: PRETTIER_FLAGS += --check
+_format_prettier: PRETTIER_FLAGS += --write
 _lint_prettier _format_prettier:
 	@## check/format with prettier
 	$(Q) $(LINT_FIND) -type f \( -name '*.html' -o -name '*.css' -o -name '*.js' -o -name '*.json' \) | xargs prettier $(PRETTIER_FLAGS)

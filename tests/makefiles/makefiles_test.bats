@@ -73,6 +73,23 @@ load '../../third-party/bats-support/load'
 }
 
 ################################################################################
+# lint.mk
+
+@test "lint.mk: prettier checks under a goal that runs lint (e.g. ci)" {
+  run make -n ci_like
+  assert_success
+  assert_output --partial "prettier --check"
+  refute_output --partial "--write"
+}
+
+@test "lint.mk: format writes with prettier" {
+  run make -n format
+  assert_success
+  assert_output --partial "prettier --write"
+  refute_output --partial "--check"
+}
+
+################################################################################
 # os.mk
 
 @test "os.mk: OS is detected" {

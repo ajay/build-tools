@@ -30,3 +30,9 @@ multi_def::
 	@## second definition
 
 ################################################################################
+
+# Test target for lint.mk: a goal without "lint" in its name that runs lint, like ci
+
+ci_like: lint
+
+################################################################################
