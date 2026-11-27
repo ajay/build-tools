@@ -50,6 +50,18 @@ load '../../third-party/bats-support/load'
   assert_output --regexp "GIT_BRANCH"
 }
 
+@test "git.mk: stale check finds the url of a submodule named differently from its path" {
+  local src="$BATS_TEST_TMPDIR/src" con="$BATS_TEST_TMPDIR/con"
+  git init -q -b main "$src"
+  git -C "$src" -c user.name=t -c user.email=t@t commit -q --allow-empty -m init
+  git init -q -b main "$con"
+  git -C "$con" -c protocol.file.allow=always submodule add -q --name lib "$src" deps/lib
+  git -C "$con" -c user.name=t -c user.email=t@t commit -q -m sub
+  run make REPO_ROOT="$con" git-submodule-stale-check
+  assert_success
+  assert_output --partial "OK: deps/lib"
+}
+
 ################################################################################
 # help.mk
 

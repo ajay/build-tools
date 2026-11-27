@@ -74,7 +74,9 @@ git-submodule-stale-check:
 				IDX=$$((IDX + 1));                                                                              \
 				continue;                                                                                       \
 			fi;                                                                                                 \
-			local url=$$(git -C "$$root" config --file .gitmodules "submodule.$$path.url");                     \
+			local key=$$(git -C "$$root" config --file .gitmodules --get-regexp 'submodule\..*\.path' 2>/dev/null \
+			| awk -v p="$$path" '$$2 == p {print $$1; exit}');                                                  \
+			local url=$$(git -C "$$root" config --file .gitmodules "$${key%.path}.url");                        \
 			url="$${url/git@github.com:/https://github.com/}";                                                  \
 			local pinned=$$(git -C "$$full" rev-parse HEAD 2>/dev/null);                                        \
 			echo "CHECK|$$display|$$url|$$pinned" > "$$tmpdir/sub_$$IDX";                                       \
